@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Post Reader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0b;
+      --bg-secondary: #111113;
+      --bg-tertiary: #18181b;
+      --bg-card: #1c1c1f;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #1d9bf0;
+      --accent-hover: #1a8cd8;
+      --accent-glow: rgba(29, 155, 240, 0.15);
+      --border: #27272a;
+      --success: #22c55e;
+      --error: #ef4444;
+      --gradient-1: linear-gradient(135deg, #1d9bf0 0%, #7c3aed 100%);
+      --gradient-2: linear-gradient(135deg, rgba(29, 155, 240, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    .bg-pattern {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(29, 155, 240, 0.15), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(124, 58, 237, 0.1), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--gradient-1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .logo-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    /* User profile in header */
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+    }
+
+    .user-info {
+      text-align: right;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .user-handle {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 50px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--gradient-1);
+      color: white;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card);
+      border-color: var(--text-muted);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--error);
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    /* Welcome section */
+    .welcome {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .welcome h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .welcome p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      max-width: 400px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+    }
+
+    /* Setup card */
+    .setup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-top: 2rem;
+      text-align: left;
+    }
+
+    .setup-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: var(--accent);
+    }
+
+    .setup-card ol {
+      padding-left: 1.25rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .setup-card code {
+      background: var(--bg-secondary);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+
+    .setup-card a {
+      color: var(--accent);
+    }
+
+    /* Search bar */
+    .search-container {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      padding-left: 3rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .tab {
+      padding: 0.5rem 1rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .tab:hover {
+      color: var(--text-secondary);
+      background: var(--bg-tertiary);
+    }
+
+    .tab.active {
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* Tweet card */
+    .tweet {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      transition: all 0.2s ease;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tweet:hover {
+      border-color: var(--text-muted);
+      transform: translateX(4px);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tweet-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .tweet-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .tweet-author {
+      flex: 1;
+    }
+
+    .tweet-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .tweet-username {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .tweet-date {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .tweet-text {
+      color: var(--text-primary);
+      line-height: 1.6;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .tweet-metrics {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .metric-icon {
+      font-size: 1rem;
+    }
+
+    /* User card (for search results) */
+    .user-card {
+      background: var(--gradient-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-card-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent);
+    }
+
+    .user-card-info {
+      flex: 1;
+    }
+
+    .user-card-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .user-card-handle {
+      color: var(--accent);
+      font-size: 0.95rem;
+    }
+
+    .user-card-bio {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      line-height: 1.5;
+    }
+
+    .user-card-stats {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .stat {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stat strong {
+      color: var(--text-primary);
+    }
+
+    /* Loading & Error states */
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-message {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--error);
+      color: var(--error);
+      padding: 1rem;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Hide elements */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .container {
+        padding: 1rem;
+      }
+      
+      .welcome h1 {
+        font-size: 2rem;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+
+      .user-info {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-pattern"></div>
+  
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">𝕏</div>
+        <div class="logo-text">Post <span>Reader</span></div>
+      </div>
+      <div id="userSection" class="hidden">
+        <div class="user-profile">
+          <div class="user-info">
+            <div class="user-name" id="userName"></div>
+            <div class="user-handle" id="userHandle"></div>
+          </div>
+          <img id="userAvatar" class="user-avatar" src="" alt="Avatar">
+        </div>
+      </div>
+    </header>
+
+    <!-- Not configured state -->
+    <section id="notConfigured" class="hidden">
+      <div class="welcome">
+        <h1>Setup Required</h1>
+        <p>Configure your X Developer credentials to get started.</p>
+      </div>
+      <div class="setup-card">
+        <h3>📋 Setup Instructions</h3>
+        <ol>
+          <li>Go to <a href="https://developer.x.com/en/portal/dashboard" target="_blank">X Developer Portal</a></li>
+          <li>Create a new project with <strong>OAuth 2.0</strong> enabled</li>
+          <li>Set callback URL to: <code>http://localhost:3000/callback</code></li>
+          <li>Create a <code>.env</code> file with:
+            <pre style="margin-top: 0.5rem; background: var(--bg-secondary); padding: 0.75rem; border-radius: 8px;">
+X_CLIENT_ID=your_client_id
+X_CLIENT_SECRET=your_client_secret</pre>
+          </li>
+          <li>Restart the server</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Not authenticated state -->
+    <section id="loginSection" class="hidden">
+      <div class="welcome">
+        <h1>Read X Posts</h1>
+        <p>Connect your X account to browse and read posts from any user.</p>
+        <a href="/auth/login" class="btn btn-primary">
+          <span>𝕏</span> Connect with X
+        </a>
+      </div>
+    </section>
+
+    <!-- Authenticated state -->
+    <section id="mainSection" class="hidden">
+      <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input 
+          type="text" 
+          class="search-input" 
+          id="searchInput"
+          placeholder="Search by username (e.g. elonmusk)"
+        >
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="my-tweets">My Posts</button>
+        <button class="tab" data-tab="search">Search Results</button>
+      </div>
+
+      <div id="errorContainer" class="hidden"></div>
+      
+      <div id="tweetsContainer">
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Loading posts...</p>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 2rem;">
+        <a href="/auth/logout" class="btn btn-danger">Sign Out</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // State
+    let currentUser = null;
+    let currentTab = 'my-tweets';
+
+    // DOM Elements
+    const notConfiguredSection = document.getElementById('notConfigured');
+    const loginSection = document.getElementById('loginSection');
+    const mainSection = document.getElementById('mainSection');
+    const userSection = document.getElementById('userSection');
+    const tweetsContainer = document.getElementById('tweetsContainer');
+    const errorContainer = document.getElementById('errorContainer');
+    const searchInput = document.getElementById('searchInput');
+    const tabs = document.querySelectorAll('.tab');
+
+    // Check URL params for errors
+    function checkUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('error')) {
+        showError(`Authentication error: ${params.get('error')}`);
+        history.replaceState({}, '', '/');
+      }
+      if (params.get('success')) {
+        history.replaceState({}, '', '/');
+      }
+    }
+
+    // Initialize app
+    async function init() {
+      checkUrlParams();
+      
+      try {
+        const res = await fetch('/api/config-status');
+        const status = await res.json();
+
+        if (!status.configured) {
+          notConfiguredSection.classList.remove('hidden');
+          return;
+        }
+
+        if (!status.authenticated) {
+          loginSection.classList.remove('hidden');
+          return;
+        }
+
+        // User is authenticated
+        mainSection.classList.remove('hidden');
+        await loadUserInfo();
+        await loadMyTweets();
+
+      } catch (err) {
+        showError('Failed to connect to server');
+      }
+    }
+
+    // Load user info
+    async function loadUserInfo() {
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) throw new Error('Failed to load user');
+        
+        const data = await res.json();
+        currentUser = data.data;
+
+        document.getElementById('userName').textContent = currentUser.name;
+        document.getElementById('userHandle').textContent = `@${currentUser.username}`;
+        document.getElementById('userAvatar').src = currentUser.profile_image_url || 'https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png';
+        userSection.classList.remove('hidden');
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Load my tweets
+    async function loadMyTweets() {
+      tweetsContainer.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Loading your posts...</p>
+        </div>
+      `;
+
+      try {
+        const res = await fetch('/api/tweets');
+        if (!res.ok) throw new Error('Failed to load tweets');
+
+        const data = await res.json();
+        renderTweets(data, currentUser);
+
+      } catch (err) {
+        tweetsContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>Couldn't load posts</p>
+          </div>
+        `;
+      }
+    }
+
+    // Search user tweets
+    async function searchUserTweets(username) {
+      currentTab = 'search';
+      updateTabs();
+
+      tweetsContainer.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Searching for @${username}...</p>
+        </div>
+      `;
+
+      try {
+        const res = await fetch(`/api/tweets/${encodeURIComponent(username)}`);
+        
+        if (res.status === 404) {
+          tweetsContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🔍</div>
+              <p>User @${username} not found</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (!res.ok) throw new Error('Failed to load tweets');
+
+        const data = await res.json();
+        renderUserCard(data.user);
+        renderTweets(data.tweets, data.user);
+
+      } catch (err) {
+        tweetsContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">❌</div>
+            <p>Failed to load posts</p>
+          </div>
+        `;
+      }
+    }
+
+    // Render user card
+    function renderUserCard(user) {
+      const metrics = user.public_metrics || {};
+      const cardHtml = `
+        <div class="user-card">
+          <img class="user-card-avatar" src="${user.profile_image_url?.replace('_normal', '') || 'https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png'}" alt="${user.name}">
+          <div class="user-card-info">
+            <div class="user-card-name">${escapeHtml(user.name)}</div>
+            <div class="user-card-handle">@${user.username}</div>
+            ${user.description ? `<div class="user-card-bio">${escapeHtml(user.description)}</div>` : ''}
+            <div class="user-card-stats">
+              <span class="stat"><strong>${formatNumber(metrics.followers_count || 0)}</strong> followers</span>
+              <span class="stat"><strong>${formatNumber(metrics.following_count || 0)}</strong> following</span>
+              <span class="stat"><strong>${formatNumber(metrics.tweet_count || 0)}</strong> posts</span>
+            </div>
+          </div>
+        </div>
+      `;
+      tweetsContainer.innerHTML = cardHtml;
+    }
+
+    // Render tweets
+    function renderTweets(data, authorData) {
+      if (!data.data || data.data.length === 0) {
+        tweetsContainer.innerHTML += `
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No posts found</p>
+          </div>
+        `;
+        return;
+      }
+
+      const users = {};
+      if (data.includes?.users) {
+        data.includes.users.forEach(u => users[u.id] = u);
+      }
+
+      const tweetsHtml = data.data.map((tweet, index) => {
+        const author = users[tweet.author_id] || authorData || currentUser;
+        const metrics = tweet.public_metrics || {};
+        const date = tweet.created_at ? formatDate(tweet.created_at) : '';
+
+        return `
+          <div class="tweet" style="animation-delay: ${index * 0.05}s">
+            <div class="tweet-header">
+              <img class="tweet-avatar" src="${author?.profile_image_url || 'https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png'}" alt="">
+              <div class="tweet-author">
+                <div class="tweet-name">${escapeHtml(author?.name || 'User')}</div>
+                <div class="tweet-username">@${author?.username || 'unknown'}</div>
+              </div>
+              <div class="tweet-date">${date}</div>
+            </div>
+            <div class="tweet-text">${escapeHtml(tweet.text)}</div>
+            <div class="tweet-metrics">
+              <div class="metric">
+                <span class="metric-icon">💬</span>
+                ${formatNumber(metrics.reply_count || 0)}
+              </div>
+              <div class="metric">
+                <span class="metric-icon">🔁</span>
+                ${formatNumber(metrics.retweet_count || 0)}
+              </div>
+              <div class="metric">
+                <span class="metric-icon">❤️</span>
+                ${formatNumber(metrics.like_count || 0)}
+              </div>
+              <div class="metric">
+                <span class="metric-icon">👁️</span>
+                ${formatNumber(metrics.impression_count || 0)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (currentTab === 'search') {
+        tweetsContainer.innerHTML += tweetsHtml;
+      } else {
+        tweetsContainer.innerHTML = tweetsHtml;
+      }
+    }
+
+    // Tab switching
+    function updateTabs() {
+      tabs.forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.tab === currentTab);
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentTab = tab.dataset.tab;
+        updateTabs();
+        
+        if (currentTab === 'my-tweets') {
+          loadMyTweets();
+        }
+      });
+    });
+
+    // Search handling
+    searchInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const username = searchInput.value.trim().replace('@', '');
+        if (username) {
+          searchUserTweets(username);
+        }
+      }
+    });
+
+    // Helper functions
+    function showError(message) {
+      errorContainer.innerHTML = `<div class="error-message">${escapeHtml(message)}</div>`;
+      errorContainer.classList.remove('hidden');
+      setTimeout(() => errorContainer.classList.add('hidden'), 5000);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatNumber(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return num.toString();
+    }
+
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diff = now - date;
+      
+      if (diff < 60000) return 'now';
+      if (diff < 3600000) return Math.floor(diff / 60000) + 'm';
+      if (diff < 86400000) return Math.floor(diff / 3600000) + 'h';
+      if (diff < 604800000) return Math.floor(diff / 86400000) + 'd';
+      
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    // Start
+    init();
+  </script>
+</body>
+</html>
